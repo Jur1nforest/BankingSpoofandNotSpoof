@@ -1,94 +1,101 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DemoBank | Real Simulation</title>
+  <title>Login or Sign Up</title>
+  <link rel="icon" type="image/x-icon" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
   <style>
-    body {
-      max-width: 24rem;
-      margin: 3rem auto;
-      padding: 0 1rem;
-      font: 1rem system-ui, sans-serif;
-    }
-
-    label { display: block; margin-top: 0.75rem; }
-    button { margin-top: 0.75rem; }
+    [hidden] { display: none !important; }
     .success { color: darkgreen; }
     .warning { color: darkred; }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>DemoBank</h1>
-      <p class="label">Spoof simulation</p>
-    </header>
+<div class="topnav">
+  <img id="mainText" src="short_text.png" alt="AVARICE" width="200px">
+</div>
 
-    <section id="login">
-      <h2>Demo sign-in</h2>
-      <p>Use the fictional account listed in the README.</p>
-      <form id="sign-in" autocomplete="off">
-        <label for="username">Username</label>
-        <input id="username" required>
-        <label for="password">Password</label>
-        <input id="password" type="password" required>
-        <p id="error" class="warning" role="alert" hidden>Incorrect demo username or password.</p>
-        <button type="submit">Sign In</button>
-      </form>
-    </section>
+<div id="completeLogo" class="center">
+  <img src="logo.png" alt="Logo" width="200px">
+  <br>
+</div>
 
-    <section id="result" hidden>
-      <h2 class="warning" tabindex="-1">You've Been Spoofed!</h2>
-      <p>Your device was directed to an imitation banking website in this simulation.</p>
-      <p>Demo username: <code id="userSpoof"></code><br>
-        Demo password: <code id="passSpoof"></code></p>
-      <p>A rogue DHCP server can give a client unauthorized DNS settings. That DNS server can resolve a familiar domain to the wrong web server.</p>
-      <button id="back" type="button">Back to sign-in</button>
-    </section>
-  </main>
+<section id="login">
+  <div class="center" id="loginText"><h1>
+  Login or Sign Up
+  </h1></div>
 
-  <script>
-    const login = document.querySelector('#login');
-    const result = document.querySelector('#result');
-    const signIn = document.querySelector('#sign-in');
-    const username = document.querySelector('#username');
-    const password = document.querySelector('#password');
-    const error = document.querySelector('#error');
-    const back = document.querySelector('#back');
+  <div id="loginForm" class="center">
+    <form name="loginSignup" id="loginSignup" autocomplete="off">
+      <p>Username:</p>
+      <input type="text" id="username" name="username" required><br>
+      <p>Password:</p>
+      <input type="password" id="password" name="password" required>
 
-    signIn.addEventListener('submit', async event => {
-      event.preventDefault();
-      const usernametext = username.value;
-      const passwordtext = password.value;
-      document.getElementById("userSpoof").textContent = username.value;
-      document.getElementById("passSpoof").textContent = password.value;
-      try {
-          const response = await fetch('/submit', {
-            method: 'POST',
-            body: new URLSearchParams({
-              username: usernametext,
-              password: passwordtext
-            })
-          });
+      <p id="error" class="warning" role="alert" hidden>Incorrect demo username or password.</p>
 
-          if (!response.ok) throw new Error("POST failed");
-        } catch (err) {
-          console.error(err);
-          return;
-        }
+      <br>
+      <input type="submit" class="submitButton" value="Login or Sign Up">
+      <br>
+    </form>
+  </div>
+</section>
+
+<section id="result" class="center" hidden>
+  <h2 class="warning" tabindex="-1">You have been spoofed!</h2>
+  <p>oops</p>
+  <button id="back" type="button" class="submitButton">Back to sign-in</button>
+</section>
+
+<script>
+  const login = document.querySelector('#login');
+  const result = document.querySelector('#result');
+  const signIn = document.querySelector('#loginSignup');
+  const username = document.querySelector('#username');
+  const password = document.querySelector('#password');
+  const error = document.querySelector('#error');
+  const back = document.querySelector('#back');
+
+  signIn.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const valid = true;
+    // error.hidden = valid;
+
+    if (!valid) {
       signIn.reset();
-      error.hidden = true;
-      login.hidden = true;
-      result.hidden = false;
-      result.querySelector('h2').focus();
-    });
-
-    back.addEventListener('click', () => {
-      result.hidden = true;
-      login.hidden = false;
       username.focus();
-    });
-  </script>
+      return;
+    }
+
+    try {
+      const response = await fetch('/submit', {
+        method: 'POST',
+        body: new URLSearchParams({
+          username: username.value,
+          password: password.value
+        })
+      });
+
+      if (!response.ok) throw new Error('POST failed');
+    } catch (err) {
+      console.error(err);
+      return;
+    }
+
+    signIn.reset();
+    login.hidden = true;
+    result.hidden = false;
+    result.querySelector('h2').focus();
+  });
+
+  back.addEventListener('click', () => {
+    result.hidden = true;
+    login.hidden = false;
+    username.focus();
+  });
+</script>
 </body>
 </html>
