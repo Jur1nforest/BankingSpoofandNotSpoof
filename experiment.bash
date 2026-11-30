@@ -12,12 +12,33 @@ if [[ -z "$1" ]]; then
     exit 1
 fi
 
+
+# Find the first network interface with a global IPv4 address.
+# ip -o: output each address on one line.
+# -4: only show IPv4 addresses.
+# awk: select the interface name (second column), excluding "lo".
+# exit: stop after finding the first matching interface.
 INTERFACE=$(ip -o -4 addr show scope global | awk '$2 != "lo" {print $2; exit}')
+
+# Get the IPv4 address assigned to the selected interface.
+# awk splits the fourth column (e.g., 192.168.50.10/24) at "/".
+# a[1] contains the IP address without its subnet prefix.
 IP=$(ip -4 -o addr show dev "$INTERFACE" scope global | awk '{split($4,a,"/"); print a[1]; exit}')
+
+# Display the detected network interface (e.g., enp0s3).
 echo "Interface: $INTERFACE"
+
+# Display the detected IPv4 address (e.g., 192.168.50.10).
 echo "IP Address: $IP"
+
+# Remove everything after the final "." in the IPv4 address.
+# Example: 192.168.50.10 becomes 192.168.50.
+# This assumes we're using a /24 subnet (255.255.255.0).
 SUBNET="${IP%.*}"
+
+# Display the first three octets of the IPv4 address.
 echo "$SUBNET"
+
 
 if [[ -z "$IP" ]]; then
     echo "ERROR: No IPv4 address found on $INTERFACE"
